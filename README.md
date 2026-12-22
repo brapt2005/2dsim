@@ -55,7 +55,7 @@ cooling ramps (Slow, Medium, Fast).
 fixed seed crystals (gold ring), or remove individual atoms to create vacancies.  
 Have fun playing around with them!  
 - **Live Diagnostics:**  
-  - Local coordination coloring (**Cyan**: \>6 neighbors bulk crystal; **Green**: 
+  - Local coordination coloring (**Cyan**: \>=6 neighbors bulk crystal; **Green**: 
   4-5 neighbors grain boundary/surface; **Red**: \<4 neighbors fluid).  
   - Real-time phase fraction chart with optional temperature overlay.  
   - Switchable live charts of *V*(*r*) potential well plot and 30-step averaged 
