@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help &amp; User Guide — 2D Crystallisation Simulation</title>
+  <link rel="stylesheet" href="2dsim.css">
+  <style>
+    .doc-container {
+      max-width: 820px;
+      width: 100%;
+      background: #1e1e1e;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 24px 30px;
+      box-sizing: border-box;
+      line-height: 1.6;
+      color: #d8d8d8;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #333;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .doc-header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: #fff;
+    }
+    .doc-container h3 {
+      color: #00e5ff;
+      margin-top: 22px;
+      margin-bottom: 8px;
+      font-size: 1.05rem;
+    }
+    .doc-container ul, .doc-container ol {
+      padding-left: 20px;
+      margin: 8px 0;
+    }
+    .doc-container li {
+      margin-bottom: 6px;
+    }
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.86rem;
+    }
+    .doc-table th, .doc-table td {
+      border: 1px solid #333;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .doc-table th {
+      background: #262626;
+      color: #fff;
+    }
+    code {
+      background: #2a2a2a;
+      color: #ffd54f;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 0.85em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="doc-container">
+    <div class="doc-header">
+      <h1>2D Crystallisation Simulation — User Guide</h1>
+      <a href="2dsim.html" class="help-link">&larr; Back to Simulation</a>
+    </div>
+
+    <h3>1. Overview</h3>
+    <p>
+      This interactive molecular dynamics toy model simulates a 2D system of atoms interacting via the
+      <strong>Lennard–Jones potential</strong> under a velocity-rescaling thermostat. It allows students to observe
+      melting, nucleation, polycrystalline grain growth, grain boundaries, impurity doping, phase separation,
+      and amorphous glass formation in real time.
+    </p>
+
+    <h3>2. Controls &amp; Usage Instructions</h3>
+    <ul>
+      <li><strong>Presets Bar:</strong> Load pre-configured physical regimes (<em>Pure Crystal</em>, <em>Doped Lattice</em>, <em>Phase Separation</em>, <em>Ordered Alloy</em>, or <em>Metallic Glass</em>) with one click.</li>
+      <li><strong>Temperature (T):</strong> Sets the target kinetic temperature. High values (<code>T &gt; 1.2</code>) melt the solid; low values (<code>T &lt; 0.4</code>) promote freezing.</li>
+      <li><strong>Particles (N) &amp; Packing Fraction (&phi;):</strong> Adjusts the number of atoms and displays the resulting 2D area fraction occupied by the particles.</li>
+      <li><strong>Interaction Strength (&epsilon;) &amp; Cross-Interaction Ratio (&epsilon;<sub>AB</sub> / &epsilon;):</strong> Controls the Lennard–Jones potential well depth for like pairs (<code>A–A</code>, <code>B–B</code>) and unlike pairs (<code>A–B</code>). Ratios below <code>1.0</code> favour phase separation; ratios above <code>1.0</code> favour chemical ordering.</li>
+      <li><strong>Atom Size (&sigma;<sub>A</sub>), Size Ratio (&sigma;<sub>B</sub> / &sigma;<sub>A</sub>), &amp; Impurity Fraction:</strong> Configures binary mixtures using the Lorentz arithmetic combining rule <code>&sigma;<sub>AB</sub> = (&sigma;<sub>A</sub> + &sigma;<sub>B</sub>) / 2</code>.</li>
+      <li><strong>Thermal Actions:</strong> Use <strong>Instant Quench</strong> to drop <code>T</code> immediately to <code>0.05</code>, <strong>Melt</strong> to heat to <code>2.50</code>, or <strong>Anneal</strong> (Slow / Medium / Fast) for a controlled linear cooling ramp.</li>
+      <li><strong>Periodic Boundaries:</strong> Removes hard walls so atoms wrap seamlessly across opposite edges, eliminating surface boundary effects.</li>
+      <li><strong>Interactive Mouse Tools:</strong>
+        <ul>
+          <li><em>Stir / Drag:</em> Click and drag inside the box to inject kinetic energy locally and break up grain boundaries.</li>
+          <li><em>Pin Seed:</em> Click an atom to lock (or unlock) its position as an immovable crystal nucleation seed (outlined in gold).</li>
+          <li><em>Remove Atom:</em> Click an atom to delete it and observe point-defect (vacancy) behavior.</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h3>3. Visual Outputs</h3>
+    <ul>
+      <li><strong>Atomic Order Colour Coding:</strong> Atoms are coloured by their coordination number (neighbors within <code>1.25 &sigma;<sub>ij</sub></code>):
+        <span style="color:#00e5ff;"><strong>Cyan (&ge;6 neighbors)</strong></span> indicates a 2D hexagonal crystal interior;
+        <span style="color:#4caf50;"><strong>Green (4–5 neighbors)</strong></span> marks surfaces, grain boundaries, and defects;
+        <span style="color:#ff5252;"><strong>Red (&lt;4 neighbors)</strong></span> indicates disordered fluid or gas atoms. Type B impurity atoms display an inner <strong>white ring</strong>, and pinned seeds display an outer <strong>gold ring</strong>.
+      </li>
+      <li><strong>Phase &amp; Temperature Time-Series Graph (Top Right):</strong> Tracks the rolling percentage of Bulk Crystal, Grain Boundary, and Fluid atoms alongside the optional white dashed temperature curve <code>T(t)</code>.</li>
+      <li><strong>Switchable Structural / Potential Plot (Bottom Right):</strong>
+        <ul>
+          <li><em>V(r) Potential Tab:</em> Plots <code>V<sub>AA</sub>(r)</code> (cyan) and <code>V<sub>AB</sub>(r)</code> (amber dashed) in real time relative to the thermal energy line <code>k<sub>B</sub>T</code>.</li>
+          <li><em>Radial Distribution g(r) Tab:</em> Displays the 30-step time-averaged 2D pair correlation function <code>g(r / &sigma;<sub>A</sub>)</code> against the ideal-gas baseline <code>g(r) = 1</code>. Sharp peaks indicate crystalline order; damped oscillations indicate a liquid or glass.</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h3>4. CSV Data Export</h3>
+    <p>
+      Clicking <strong>Export CSV</strong> downloads a comma-separated file named
+      <code>2dsim_N[particles]_T[temp].csv</code> containing two side-by-side tables ready for analysis in Excel, Calc, Google Sheets, or Python:
+    </p>
+    <table class="doc-table">
+      <thead>
+        <tr>
+          <th>Columns</th>
+          <th>Header Names</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>A – G</strong></td>
+          <td><code>Step</code>, <code>Time</code>, <code>Target_T</code>, <code>Measured_T</code>, <code>Bulk_Crystal_Pct</code>, <code>Grain_Boundary_Pct</code>, <code>Fluid_Pct</code></td>
+          <td>Complete time-series history sampled every 4 simulation steps since the last Reset or Clear Graph.</td>
+        </tr>
+        <tr>
+          <td><strong>H</strong></td>
+          <td><em>(Blank)</em></td>
+          <td>Empty separator column between the time-series data and the structural snapshot.</td>
+        </tr>
+        <tr>
+          <td><strong>I – K</strong></td>
+          <td><code>r_px</code> (radial distance in pixels), <code>r_over_sigma</code> (distance in units of &sigma;<sub>A</sub>), <code>g_r</code> (RDF)</td>
+          <td>Final 30-step time-averaged Radial Distribution Function across 60 radial bins up to <code>4.5 &sigma;<sub>A</sub></code>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top: 20px; text-align: right;">
+      <a href="2dsim.html" class="help-link">&larr; Back to Simulation</a>
+    </div>
+  </div>
+
+</body>
+</html>
+

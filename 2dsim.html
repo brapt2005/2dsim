@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2D Crystallisation Toy Model</title>
+  <link rel="stylesheet" href="2dsim.css">
+</head>
+<body>
+
+  <div class="header-bar">
+    <h2>2D Crystallisation Simulation</h2>    
+  </div>
+
+  <div class="preset-bar">
+    <span class="preset-label">Presets:</span>
+    <button class="preset-btn" data-preset="crystal">Pure Crystal</button>
+    <button class="preset-btn" data-preset="doped">Doped Lattice</button>
+    <button class="preset-btn" data-preset="demix">Phase Separation</button>
+    <button class="preset-btn" data-preset="alloy">Ordered Alloy</button>
+    <button class="preset-btn" data-preset="glass">Metallic Glass</button>
+    <span>&nbsp; &nbsp; &nbsp; </span>
+    <a href="2dhelp.html" target="_blank" class="help-link">Help &amp; User Guide</a>
+  </div>
+
+  <div class="workspace">
+    <!-- LEFT COLUMN: Simulation & Controls -->
+    <div class="left-col">
+      <div class="tool-bar">
+        <span class="tool-label">Mouse Tool:</span>
+        <button class="tool-btn active" data-tool="stir">Stir / Drag</button>
+        <button class="tool-btn" data-tool="pin">Pin Seed</button>
+        <button class="tool-btn" data-tool="delete">Remove Atom</button>
+        <button id="unpinAllBtn" class="tool-clear">Unpin All</button>
+      </div>
+
+      <canvas id="simCanvas" width="600" height="390"></canvas>
+
+      <div class="controls">
+        <div class="slider-group">
+          <label for="tempSlider">Temperature (T): <span id="tempVal" class="highlight">1.50</span></label>
+          <input type="range" id="tempSlider" min="0.01" max="3.0" step="0.01" value="1.5">
+        </div> <!-- end temp slider -->
+
+        <div class="slider-group">
+          <label for="countSlider">
+            Particles (N): <span id="countVal" class="highlight">240</span> 
+            (&phi;: <span id="densityVal" class="highlight">0.21</span>)
+          </label>
+          <input type="range" id="countSlider" min="40" max="600" step="10" value="240">
+        </div><!-- end count slider -->
+
+        <div class="slider-group">
+          <label for="epsSlider">Interaction Strength (&epsilon;): <span id="epsVal" class="highlight">1.20</span></label>
+          <input type="range" id="epsSlider" min="0.10" max="3.00" step="0.05" value="1.20">
+        </div><!-- end eps slider -->
+
+        <div class="slider-group">
+          <label for="epsRatioSlider">Cross-Interaction Ratio (&epsilon;<sub>AB</sub> / &epsilon;): <span id="epsRatioVal" class="highlight">1.00</span></label>
+          <input type="range" id="epsRatioSlider" min="0.10" max="2.50" step="0.05" value="1.00">
+        </div><!-- end epsilon ratio slider -->
+
+        <div class="slider-group">
+          <label for="sigSlider">Atom Size (&sigma;<sub>A</sub>): <span id="sigVal" class="highlight">16</span> px</label>
+          <input type="range" id="sigSlider" min="10" max="24" step="1" value="16">
+        </div><!-- end sigma slider -->
+
+        <div class="slider-group">
+          <label for="sizeRatioSlider">Size Ratio (&sigma;<sub>B</sub> / &sigma;<sub>A</sub>): <span id="sizeRatioVal" class="highlight">1.30</span></label>
+          <input type="range" id="sizeRatioSlider" min="0.60" max="1.60" step="0.05" value="1.30">
+        </div><!-- end size ratio slider -->
+
+        <div class="slider-group" style="grid-column: 1 / -1;">
+          <label for="mixRatioSlider">Impurity Fraction (Type B): <span id="mixRatioVal" class="highlight">0</span>%</label>
+          <input type="range" id="mixRatioSlider" min="0" max="50" step="5" value="0">
+        </div><!-- end mix ratio slider -->
+
+        <div class="bottom-row">
+          <!-- Line 1: Thermal Controls (Quench, Melt, Anneal) -->
+          <div class="control-line">
+            <div class="button-group">
+              <button id="quenchBtn">Instant Quench</button>
+              <button id="heatBtn">Melt</button>
+            </div><!-- end quench, melt btn -->
+
+            <div class="anneal-group">
+              <button id="annealBtn" class="anneal-btn">Anneal</button>
+              <select id="annealRate" title="Cooling Rate">
+                <option value="0.0010">Slow</option>
+                <option value="0.0025" selected>Medium</option>
+                <option value="0.0060">Fast</option>
+              </select>
+            </div><!-- end anneal control -->
+          </div><!-- end Line 1 -->
+
+          <!-- Line 2: Boundary & Reset Controls -->
+          <div class="control-line">
+            <div class="checkbox-group">
+              <input type="checkbox" id="pbcToggle">
+              <label for="pbcToggle">Periodic Boundaries</label>
+            </div><!-- end PBC ckbx --> 
+
+            <div class="button-group">
+              <button id="exportCsvBtn" class="secondary">Export CSV</button>
+              <button id="clearChartBtn" class="secondary">Clear Graph</button>
+              <button id="resetBtn" class="secondary">Reset</button>
+            </div><!-- end CSV, clear, reset btn --> 
+          </div><!-- end Line 2 --> 
+        </div><!-- end bottom row -->
+      </div><!-- end controls -->
+    </div><!-- end LEFT COLUMN -->
+    
+    <!-- RIGHT COLUMN: Chart, Legend & Colour Guide -->
+    <div class="right-col">
+      <canvas id="chartCanvas" width="440" height="200"></canvas>
+
+      <div class="legend">
+        <div class="legend-item">
+          <div class="swatch" style="background: #00e5ff;"></div>
+          <span>Bulk Crystal (&ge;6 neighbors): <strong id="pctCrystal">0%</strong></span>
+        </div><!-- end bulk crystal -->
+        <div class="legend-item">
+          <div class="swatch" style="background: #4caf50;"></div>
+          <span>Grain Boundary / Surface (4–5): <strong id="pctBoundary">0%</strong></span>
+        </div><!-- end grain bnd -->
+        <div class="legend-item">
+          <div class="swatch" style="background: #ff5252;"></div>
+          <span>Fluid / Defect (&lt;4 neighbors): <strong id="pctFluid">100%</strong></span>
+        </div><!-- end fluid -->
+        <div class="legend-item" style="margin-top: 2px;">
+          <input type="checkbox" id="showTempToggle" checked style="margin: 0; cursor: pointer;">
+          <label for="showTempToggle" style="margin: 0; color: #ddd; cursor: pointer;">
+            Show Temperature Overlay <span style="color: #fff;">(-- T)</span>
+          </label>
+        </div><!-- end temperature ckbx -->
+      </div><!-- end legends -->
+
+      <div class="guide">
+        <strong>Colour Guide (Local Atomic Order):</strong><br>
+        <span style="color:#00e5ff;">● Cyan (6+ neighbors):</span> Atoms locked into a tight 2D hexagonal lattice.<br>
+        <span style="color:#4caf50;">● Green (4–5 neighbors):</span> Crystal surfaces, grain boundaries where misaligned crystals meet, or lattice defects.<br>
+        <span style="color:#ff5252;">● Red (&lt;4 neighbors):</span> Disordered gas or liquid atoms moving freely without stable coordination.<br>
+        <strong>White Ring:</strong> Type B atom (when &gt; 0%). <strong><span style="color:#ffd54f;">Gold Ring:</span></strong> Pinned atom.
+      </div><!-- end colour guide -->
+
+      <div class="plot-tabs">
+        <button class="plot-tab active" data-plot="potential">V(r) Potential</button>
+        <button class="plot-tab" data-plot="rdf">Radial Distribution g(r)</button>
+      </div><!-- end V(r), g(r) tabs -->
+      <canvas id="potCanvas" width="440" height="198"></canvas>
+      <div class="license">
+        &copy; 2026 <a href="https://linktr.ee/vraptis" class="lic-link" target="_blank">Vasilios Raptis</a>. This code is provided under the MIT license.
+      </div>
+    </div><!-- end RIGHT COLUMN --> 
+  </div><!-- end workspace -->
+
+  <script src="2dsim.js"></script>
+</body>
+</html>
+
